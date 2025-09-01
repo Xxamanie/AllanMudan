@@ -164,8 +164,11 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const user: User = { 
-      ...insertUser, 
-      id, 
+      ...insertUser,
+      id,
+      role: insertUser.role || 'customer',
+      firstName: insertUser.firstName || null,
+      lastName: insertUser.lastName || null,
       createdAt: new Date(),
       stripeCustomerId: null 
     };
@@ -203,7 +206,16 @@ export class MemStorage implements IStorage {
 
   async createProduct(insertProduct: InsertProduct): Promise<Product> {
     const id = randomUUID();
-    const product: Product = { ...insertProduct, id, createdAt: new Date() };
+    const product: Product = { 
+      ...insertProduct,
+      id,
+      imageUrl: insertProduct.imageUrl || null,
+      downloadUrl: insertProduct.downloadUrl || null,
+      stock: insertProduct.stock || null,
+      featured: insertProduct.featured || false,
+      isActive: insertProduct.isActive !== false,
+      createdAt: new Date()
+    };
     this.products.set(id, product);
     return product;
   }
@@ -233,7 +245,12 @@ export class MemStorage implements IStorage {
 
   async addToCart(cartItem: InsertCartItem): Promise<CartItem> {
     const id = randomUUID();
-    const newCartItem: CartItem = { ...cartItem, id, createdAt: new Date() };
+    const newCartItem: CartItem = { 
+      ...cartItem,
+      id,
+      quantity: cartItem.quantity || 1,
+      createdAt: new Date()
+    };
     this.cartItems.set(id, newCartItem);
     return newCartItem;
   }
@@ -272,7 +289,15 @@ export class MemStorage implements IStorage {
 
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
     const id = randomUUID();
-    const order: Order = { ...insertOrder, id, createdAt: new Date() };
+    const order: Order = { 
+      ...insertOrder,
+      id,
+      status: insertOrder.status || 'pending',
+      currency: insertOrder.currency || 'GBP',
+      paymentMethod: insertOrder.paymentMethod || null,
+      paymentIntentId: insertOrder.paymentIntentId || null,
+      createdAt: new Date()
+    };
     this.orders.set(id, order);
     return order;
   }
@@ -297,7 +322,11 @@ export class MemStorage implements IStorage {
 
   async createOrderItem(orderItem: InsertOrderItem): Promise<OrderItem> {
     const id = randomUUID();
-    const newOrderItem: OrderItem = { ...orderItem, id };
+    const newOrderItem: OrderItem = { 
+      ...orderItem,
+      id,
+      quantity: orderItem.quantity || 1
+    };
     this.orderItems.set(id, newOrderItem);
     return newOrderItem;
   }

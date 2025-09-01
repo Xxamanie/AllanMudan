@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
@@ -129,15 +129,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     clearCartMutation.mutate();
   };
 
-  const total = items.reduce((sum: number, item: CartItem) => {
+  const total = (items as CartItem[]).reduce((sum: number, item: CartItem) => {
     return sum + (parseFloat(item.product.price) * item.quantity);
   }, 0);
 
-  const itemCount = items.reduce((sum: number, item: CartItem) => sum + item.quantity, 0);
+  const itemCount = (items as CartItem[]).reduce((sum: number, item: CartItem) => sum + item.quantity, 0);
 
   return (
     <CartContext.Provider value={{
-      items,
+      items: items as CartItem[],
       addToCart,
       updateQuantity,
       removeFromCart,

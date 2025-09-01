@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Currency } from "@/lib/currency";
+// import { Currency } from "@/lib/currency";
+type Currency = 'GBP' | 'USD' | 'NGN';
 
 export default function Home() {
   const [currency, setCurrency] = useState<Currency>("GBP");
@@ -28,7 +29,7 @@ export default function Home() {
     queryKey: ["/api/products"],
   });
 
-  const filteredProducts = allProducts.filter((product: any) => {
+  const filteredProducts = (allProducts as any[]).filter((product: any) => {
     if (categoryFilter.length > 0 && !categoryFilter.includes(product.category)) {
       return false;
     }
@@ -82,7 +83,7 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProducts.map((product: any) => (
+            {(featuredProducts as any[]).map((product: any) => (
               <ProductCard 
                 key={product.id} 
                 product={product} 

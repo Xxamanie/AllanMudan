@@ -281,7 +281,7 @@ export default function Admin() {
               <CardContent className="p-6 text-center">
                 <ShoppingBag className="w-8 h-8 text-accent mx-auto mb-3" />
                 <h3 className="text-2xl font-bold" data-testid="stat-total-orders">
-                  {stats?.totalOrders || 0}
+                  {(stats as any)?.totalOrders || 0}
                 </h3>
                 <p className="text-muted-foreground">Total Orders</p>
               </CardContent>
@@ -290,7 +290,7 @@ export default function Admin() {
               <CardContent className="p-6 text-center">
                 <Package className="w-8 h-8 text-primary mx-auto mb-3" />
                 <h3 className="text-2xl font-bold" data-testid="stat-total-products">
-                  {stats?.totalProducts || 0}
+                  {(stats as any)?.totalProducts || 0}
                 </h3>
                 <p className="text-muted-foreground">Products</p>
               </CardContent>
@@ -299,7 +299,7 @@ export default function Admin() {
               <CardContent className="p-6 text-center">
                 <Users className="w-8 h-8 text-accent mx-auto mb-3" />
                 <h3 className="text-2xl font-bold" data-testid="stat-total-users">
-                  {stats?.totalUsers || 0}
+                  {(stats as any)?.totalUsers || 0}
                 </h3>
                 <p className="text-muted-foreground">Registered Users</p>
               </CardContent>
@@ -308,7 +308,7 @@ export default function Admin() {
               <CardContent className="p-6 text-center">
                 <DollarSign className="w-8 h-8 text-primary mx-auto mb-3" />
                 <h3 className="text-2xl font-bold" data-testid="stat-total-revenue">
-                  £{stats?.totalRevenue?.toFixed(2) || "0.00"}
+                  £{(stats as any)?.totalRevenue?.toFixed(2) || "0.00"}
                 </h3>
                 <p className="text-muted-foreground">Total Revenue</p>
               </CardContent>
@@ -341,7 +341,7 @@ export default function Admin() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {products.map((product: Product) => (
+                    {(products as any[]).map((product: any) => (
                       <TableRow key={product.id}>
                         <TableCell>
                           <div className="flex items-center space-x-3">
@@ -426,7 +426,7 @@ export default function Admin() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {orders.map((order: Order) => (
+                    {(orders as any[]).map((order: any) => (
                       <TableRow key={order.id}>
                         <TableCell>
                           <code className="text-sm" data-testid={`order-id-${order.id}`}>

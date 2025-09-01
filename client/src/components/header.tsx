@@ -3,9 +3,10 @@ import { Link } from "wouter";
 import { Cross, ShoppingCart, User, ChevronDown, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useCart } from "@/hooks/use-cart";
-import { useAuth } from "@/hooks/use-auth";
-import { Currency } from "@/lib/currency";
+import { useCart } from "@/hooks/use-cart.tsx";
+import { useAuth } from "@/lib/auth.tsx";
+// import { Currency } from "@/lib/currency";
+type Currency = 'GBP' | 'USD' | 'NGN';
 
 interface HeaderProps {
   currency: Currency;

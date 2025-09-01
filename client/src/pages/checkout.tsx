@@ -64,7 +64,7 @@ const CheckoutForm = ({ currency }: { currency: Currency }) => {
             total: total.toString(),
             currency: currency.toLowerCase(),
             customerInfo,
-            items: items.map(item => ({
+            items: items.map((item: any) => ({
               productId: item.productId,
               quantity: item.quantity,
               price: item.product.price,
@@ -265,7 +265,7 @@ export default function Checkout() {
                 <CardTitle>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {items.map((item) => (
+                {items.map((item: any) => (
                   <div key={item.id} className="flex justify-between items-center py-2 border-b border-border">
                     <div className="flex-1">
                       <p className="font-medium" data-testid={`order-item-title-${item.id}`}>

@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -6,15 +6,20 @@ import Stripe from "stripe";
 import { storage } from "./storage";
 import { insertUserSchema, insertProductSchema, insertCartItemSchema, insertOrderSchema } from "@shared/schema";
 
+// Extend Request type to include user
+interface AuthenticatedRequest extends Request {
+  user?: any;
+}
+
 // Initialize Stripe
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-08-27.basil",
 }) : null;
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
 // Middleware to verify JWT token
-const authenticateToken = (req: any, res: any, next: any) => {
+const authenticateToken = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
@@ -30,7 +35,7 @@ const authenticateToken = (req: any, res: any, next: any) => {
 };
 
 // Middleware to check admin role
-const requireAdmin = (req: any, res: any, next: any) => {
+const requireAdmin = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (req.user?.role !== 'admin') {
     return res.sendStatus(403);
   }
@@ -179,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cart routes
-  app.get("/api/cart", authenticateToken, async (req, res) => {
+  app.get("/api/cart", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const cartItems = await storage.getCartItems(req.user.id);
       res.json(cartItems);
@@ -188,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/cart", authenticateToken, async (req, res) => {
+  app.post("/api/cart", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const cartData = insertCartItemSchema.parse({
         ...req.body,
@@ -227,7 +232,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/cart", authenticateToken, async (req, res) => {
+  app.delete("/api/cart", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       await storage.clearCart(req.user.id);
       res.json({ message: "Cart cleared" });
@@ -237,7 +242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Orders routes
-  app.get("/api/orders", authenticateToken, async (req, res) => {
+  app.get("/api/orders", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const orders = req.user.role === 'admin' 
         ? await storage.getOrders() 
@@ -248,7 +253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/orders/:id", authenticateToken, async (req, res) => {
+  app.get("/api/orders/:id", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const order = await storage.getOrder(req.params.id);
       if (!order) {
@@ -269,7 +274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Stripe payment routes
   if (stripe) {
-    app.post("/api/create-payment-intent", authenticateToken, async (req, res) => {
+    app.post("/api/create-payment-intent", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
       try {
         const { amount, currency = "gbp" } = req.body;
         
@@ -277,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: Math.round(amount * 100), // Convert to cents
           currency: currency.toLowerCase(),
           metadata: {
-            userId: req.user.id,
+            userId: req.user!.id,
           },
         });
 
@@ -287,7 +292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     });
 
-    app.post("/api/confirm-payment", authenticateToken, async (req, res) => {
+    app.post("/api/confirm-payment", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
       try {
         const { paymentIntentId, orderData } = req.body;
         
@@ -298,7 +303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create order
           const order = await storage.createOrder({
             ...orderData,
-            userId: req.user.id,
+            userId: req.user!.id,
             status: 'completed',
             paymentMethod: 'stripe',
             paymentIntentId,
@@ -315,7 +320,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
 
           // Clear cart
-          await storage.clearCart(req.user.id);
+          await storage.clearCart(req.user!.id);
 
           res.json({ order, message: "Payment confirmed and order created" });
         } else {

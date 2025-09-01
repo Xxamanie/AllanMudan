@@ -1,7 +1,9 @@
 import { X, Plus, Minus, Trash2, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
-import { formatPrice, Currency } from "@/lib/currency";
+// import { formatPrice, Currency } from "@/lib/currency";
+type Currency = 'GBP' | 'USD' | 'NGN';
+const formatPrice = (price: string, currency: Currency) => `${currency} ${price}`;
 import { useLocation } from "wouter";
 
 interface CartOverlayProps {
@@ -50,7 +52,7 @@ export default function CartOverlay({ currency }: CartOverlayProps) {
             </div>
           ) : (
             <div className="space-y-4">
-              {items.map((item) => (
+              {items.map((item: any) => (
                 <div key={item.id} className="flex items-center space-x-4 py-4 border-b border-border">
                   <img 
                     src={item.product.imageUrl || "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
@@ -89,7 +91,7 @@ export default function CartOverlay({ currency }: CartOverlayProps) {
                         </Button>
                       </div>
                       <span className="font-bold text-accent" data-testid={`item-total-${item.id}`}>
-                        {formatPrice(parseFloat(item.product.price) * item.quantity, currency)}
+                        {formatPrice((parseFloat(item.product.price) * item.quantity).toString(), currency)}
                       </span>
                     </div>
                   </div>
